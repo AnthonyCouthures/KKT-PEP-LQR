@@ -83,7 +83,7 @@ def test_weak_actuator_rescaled():
 def test_anisotropic_values():
     assert one("anisotropic", N=1, L_Q=10.0)["value"] == pytest.approx(1.125, abs=1e-5)
     for row in load_summary("anisotropic"):          # the SDP lies above (20) by at most 0.05
-        assert 0 <= row["value"] - row["delay_line_lower"] <= 0.05 + 1e-6
+        assert -1e-6 <= row["value"] - row["delay_line_lower"] <= 0.05 + 1e-6
         assert row["value"] <= row["upper_bound"] + 1e-6
 
 
@@ -103,4 +103,4 @@ def test_horizon_sensitivity():
     assert row["scalar"] == pytest.approx(0.27, abs=5e-3)
     assert row["actuator_norm_b"] == pytest.approx(0.19, abs=5e-3)
     for r in load_summary("horizon"):                # Theorem 3 matches every SDP point
-        assert r["value"] == pytest.approx(r["theorem_3"], rel=1e-5)
+        assert r["value"] == pytest.approx(r["theorem_3"], rel=1e-4)

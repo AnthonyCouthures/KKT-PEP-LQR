@@ -48,7 +48,7 @@ pip install -e .
 
 ```bash
 python -m kkt_pep.figures                    # Figs. 2-7 from the stored data in data/ (seconds)
-python -m kkt_pep.figures --recompute        # re-solve every SDP first (about 1 h with MOSEK)
+python -m kkt_pep.figures --recompute        # re-solve every SDP first (under 1 h with MOSEK)
 python -m kkt_pep.figures --recompute --quick  # small horizons only (minutes, fine with Clarabel)
 python -m kkt_pep.figures fig4               # one figure
 ```
@@ -76,7 +76,7 @@ from kkt_pep import FirstStepAmplification
 wc = FirstStepAmplification(N=4, L_A=1.0, L_B=1.0).solve()
 wc.value            # 1.25: exact worst case of ||x_1||^2 / ||x_0||^2 over all dimensions
 wc.closed_forms     # {'theorem_2': 1.25}
-wc.verified         # 1.2499998...: same criterion, recomputed with Riccati on the reconstructed plant
+wc.verified         # 1.249998...: same criterion, recomputed with Riccati on the reconstructed plant
 wc.plant.A, wc.plant.B, wc.x0, wc.trajectories["lqr"].x   # the worst case itself
 ```
 
@@ -127,7 +127,9 @@ values to about $10^{-6}$ with the settings in [`solver.py`](src/kkt_pep/solver.
 
 Each worst case is checked by rebuilding the plant from the Gram matrices (eigenvalue cutoff $10^{-5}$) and
 running the standard Riccati recursion on it. The column `verified` is that value, a certified lower bound. It
-agrees with the SDP value to about $10^{-6}$ (relative).
+agrees with the SDP value to about $10^{-5}$ (relative, median over the stored data). The largest gaps, up to
+$6\cdot 10^{-4}$, occur in the ringing sweep at small $L_B$ and long horizons, where the Gram matrix is nearly
+rank-deficient and the cutoff matters.
 
 ## Tests
 
