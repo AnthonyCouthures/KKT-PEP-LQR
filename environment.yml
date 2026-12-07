@@ -1,0 +1,18 @@
+# Exact environment used to produce the data and figures of the paper.
+#   conda env create -f environment.yml && conda activate kkt-pep && pip install -e .
+name: kkt-pep
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - numpy==2.4.6
+      - scipy==1.17.1
+      - cvxpy==1.8.2
+      - clarabel==0.11.1
+      - matplotlib==3.10.9
+      - ipywidgets==8.1.8
+      - jupyterlab==4.5.8
+      - pytest>=8
+      - mosek==11.2.2          # optional: needs a license (free for academics); remove to use Clarabel only

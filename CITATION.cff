@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the associated paper and this code."
+title: "KKT-PEP: exact worst-case analysis of finite-horizon LQR via performance estimation (companion code)"
+type: software
+version: 1.0.0
+authors:
+  - family-names: Couthures
+    given-names: Anthony
+    affiliation: "ICTEAM, UCLouvain"
+  - family-names: Bianchin
+    given-names: Gianluca
+    affiliation: "ICTEAM, UCLouvain"
+  - family-names: Hendrickx
+    given-names: Julien M.
+    affiliation: "ICTEAM, UCLouvain"
+repository-code: "https://github.com/AnthonyCouthures/KKT-PEP-LQR"
+license: MIT
+keywords:
+  - LQR
+  - finite-horizon optimal control
+  - performance estimation problem
+  - worst-case analysis
+  - semidefinite programming
+  - receding-horizon control
+preferred-citation:
+  type: article
+  title: "Exact Worst-Case Analysis of Finite-Horizon LQR via Performance Estimation"
+  authors:
+    - family-names: Couthures
+      given-names: Anthony
+    - family-names: Bianchin
+      given-names: Gianluca
+    - family-names: Hendrickx
+      given-names: Julien M.
+  year: 2026
+  notes: "Preprint; venue and DOI to be added."

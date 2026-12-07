@@ -1,0 +1,14 @@
+{
+  "title": "KKT-PEP: exact worst-case analysis of finite-horizon LQR via performance estimation (companion code)",
+  "upload_type": "software",
+  "description": "Companion code of the paper 'Exact Worst-Case Analysis of Finite-Horizon LQR via Performance Estimation'. It reproduces every figure of the paper from stored data or by re-solving the SDPs, stores the explicit worst-case plants and trajectories, and provides an interactive notebook.",
+  "creators": [
+    {"name": "Couthures, Anthony", "affiliation": "ICTEAM, UCLouvain"},
+    {"name": "Bianchin, Gianluca", "affiliation": "ICTEAM, UCLouvain"},
+    {"name": "Hendrickx, Julien M.", "affiliation": "ICTEAM, UCLouvain"}
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": ["LQR", "finite-horizon optimal control", "performance estimation problem", "worst-case analysis",
+               "semidefinite programming", "receding-horizon control"]
+}

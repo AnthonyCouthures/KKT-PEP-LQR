@@ -1,0 +1,26 @@
+# Checks, with the open-source solver only: tests, the paper figures from the
+# stored data, and the notebook from top to bottom.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      KKT_PEP_SOLVER: CLARABEL
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[dev]"
+      - name: Tests
+        run: pytest -q
+      - name: Paper figures from the stored data
+        run: python -m kkt_pep.figures --no-tex
+      - name: Notebook runs end to end
+        run: jupyter execute KKT_PEP_explore.ipynb

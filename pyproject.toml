@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kkt-pep-lqr"
+version = "1.0.0"
+description = "Exact worst-case analysis of finite-horizon LQR via Performance Estimation (KKT-PEP)"
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "Anthony Couthures" },
+    { name = "Gianluca Bianchin" },
+    { name = "Julien M. Hendrickx" },
+]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "cvxpy>=1.5",          # ships the open-source SDP solver Clarabel
+    "matplotlib>=3.7",
+    "ipywidgets>=8.0",
+]
+keywords = ["LQR", "worst-case analysis", "performance estimation problem", "semidefinite programming",
+            "finite horizon", "receding horizon control"]
+
+[project.optional-dependencies]
+mosek = ["mosek>=10"]                       # faster, free academic license
+dev = ["pytest>=8", "nbclient", "nbformat", "ipykernel", "nbstripout"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: solves larger SDPs (deselect with -m 'not slow')"]
