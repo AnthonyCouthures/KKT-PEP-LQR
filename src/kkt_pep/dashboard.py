@@ -17,9 +17,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 import ipywidgets as widgets
-import matplotlib.pyplot as plt
+import matplotlib.style
 import numpy as np
-from IPython.display import HTML, display
+from IPython.display import HTML, clear_output, display
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 
 from . import closed_forms as cf
 from .data import load_summary
@@ -27,6 +29,19 @@ from .problems import ActuatorRinging, AnisotropicTuning, FirstStepAmplification
 from .results import Plant, WorstCase
 
 RED, BLUE, GRAY = "#C1121F", "#006AA3", "0.45"
+
+
+def _screen_figure(**kwargs) -> Figure:
+    """A figure for the screen. It is a plain Figure, not a pyplot one: ipykernel 7
+    handles widget messages in another thread and pyplot redraws all its open figures
+    there, which would race with this thread while it builds the figure."""
+    return Figure(**kwargs)
+
+
+def _screen_style():
+    """Matplotlib's default style, whatever style the notebook set before (the paper
+    style of the figure cell uses 7 pt fonts, too small on screen)."""
+    return matplotlib.style.context(["default", {"text.usetex": False}])
 
 
 def _slider(description, value, lo, hi, step, integer=False):
@@ -42,8 +57,8 @@ class Example:
     title: str
     sliders: Callable[[], dict]
     build: Callable[..., WorstCaseProblem]
-    draw_bound: Callable[[plt.Axes, dict, WorstCase], None]
-    draw_time: Callable[[plt.Axes, WorstCase], None]
+    draw_bound: Callable[[Axes, dict, WorstCase], None]
+    draw_time: Callable[[Axes, WorstCase], None]
 
 
 # --------------------------------------------------------------------- panel 1: the bound
@@ -135,7 +150,7 @@ def _draw_plant(ax, plant: Plant):
     ax.set_title(f"$[A^* \\mid B^*]$,  n = {plant.n},  m = {plant.m}", fontsize=9)
     ax.set_xticks([])
     ax.set_yticks([])
-    plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
+    ax.figure.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
 
 
 EXAMPLES = {
@@ -188,17 +203,37 @@ def dashboard(name: str) -> widgets.Widget:
         problem = ex.build(**params)
         wc = problem.solve()
         display(HTML(_summary(wc, problem, time.perf_counter() - t0)))
-        fig, axes = plt.subplots(1, 3, figsize=(14, 3.6), gridspec_kw=dict(width_ratios=[1.1, 1.1, 0.9]))
-        ex.draw_bound(axes[0], params, wc)
-        ex.draw_time(axes[1], wc)
-        _draw_plant(axes[2], wc.plant)
-        for ax in axes[:2]:
-            ax.grid(True, alpha=0.4)
-            ax.legend(fontsize=8)
-        fig.tight_layout()
-        plt.show()
+        with _screen_style():
+            fig = _screen_figure(figsize=(12, 3.4), dpi=80)
+            axes = fig.subplots(1, 3, gridspec_kw={"width_ratios": [1.1, 1.1, 0.9]})
+            ex.draw_bound(axes[0], params, wc)
+            ex.draw_time(axes[1], wc)
+            _draw_plant(axes[2], wc.plant)
+            for ax in axes[:2]:
+                ax.grid(True, alpha=0.4)
+                ax.legend(fontsize=8)
+            fig.tight_layout()
+            display(fig)
 
-    out = widgets.interactive_output(update, sliders)
+    # Redraw only when a value really changes: the browser rounds a slider value to its
+    # step (0.025 + 15 * 0.025 = 0.4000000000000001 becomes 0.4) and sends it back, and
+    # that echo must not solve the SDP a second time.
+    out = widgets.Output()
+    shown = {}
+
+    def refresh(_change=None):
+        params = {k: w.value for k, w in sliders.items()}
+        key = tuple(round(float(v), 9) for v in params.values())
+        if shown.get("key") == key:
+            return
+        shown["key"] = key
+        with out:
+            clear_output(wait=True)
+            update(**params)
+
+    for w in sliders.values():
+        w.observe(refresh, "value")
+    refresh()
     header = widgets.HTML(f"<b>{ex.title}</b>")
     controls = widgets.HBox(list(sliders.values()), layout=widgets.Layout(flex_flow="row wrap"))
     return widgets.VBox([header, controls, out])
@@ -246,17 +281,19 @@ def own_plant_dashboard() -> widgets.Widget:
                          f"all dimensions (SDP): <b>{wc.value:.6f}</b></li>"
                          f"<li>your plant reaches {100 * value / max(wc.value, 1e-300):.1f}% "
                          f"of the class worst case</li></ul>"))
-            fig, axes = plt.subplots(1, 2, figsize=(10, 3.4))
             yours = problem.simulate(Plant(A, B), x0)
-            for ax, trajs, title in ((axes[0], yours, "your plant, worst $x_0$"),
-                                     (axes[1], wc.trajectories, "worst plant of the class")):
-                for key, t in trajs.items():
-                    ax.plot(np.linalg.norm(t.x, axis=1), "o-", label=f"$\\|x_t\\|$ ({key})")
-                ax.set(title=title, xlabel="time step $t$")
-                ax.grid(True, alpha=0.4)
-                ax.legend(fontsize=8)
-            fig.tight_layout()
-            plt.show()
+            with _screen_style():
+                fig = _screen_figure(figsize=(9, 3.2), dpi=80)
+                axes = fig.subplots(1, 2)
+                for ax, trajs, title in ((axes[0], yours, "your plant, worst $x_0$"),
+                                         (axes[1], wc.trajectories, "worst plant of the class")):
+                    for key, t in trajs.items():
+                        ax.plot(np.linalg.norm(t.x, axis=1), "o-", label=f"$\\|x_t\\|$ ({key})")
+                    ax.set(title=title, xlabel="time step $t$")
+                    ax.grid(True, alpha=0.4)
+                    ax.legend(fontsize=8)
+                fig.tight_layout()
+                display(fig)
 
     button.on_click(evaluate)
     return widgets.VBox([widgets.HTML("<b>Your own plant against the worst case of its class</b>"),
