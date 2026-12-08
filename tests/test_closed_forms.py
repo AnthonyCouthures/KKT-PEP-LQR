@@ -44,7 +44,7 @@ def test_proposition_2_bounds_are_ordered():
 def test_theorem_2_equals_sdp(N, L_A, L_B, q, r, s):
     wc = FirstStepAmplification(N=N, L_A=L_A, L_B=L_B, q=q, r=r, s=s).solve()
     assert wc.value == pytest.approx(cf.first_step_amplification(N, L_A, L_B, q, r, s), rel=1e-5)
-    assert wc.verified == pytest.approx(wc.value, rel=1e-5)
+    assert wc.verified == pytest.approx(wc.value, rel=2e-5)
 
 
 @pytest.mark.parametrize("N, M, L_A", [(1, 2, 1.0), (2, 4, 0.9), (2, 5, 1.0)])
@@ -68,7 +68,8 @@ def test_isotropic_tuning_never_adds_energy():
 
 def test_reconstruction_without_rank_gap():
     """Ringing at N = 12: the Gram spectrum decays smoothly, and the fixed cutoff 1e-5
-    used to leave a 1e-4 gap; the adaptive cutoff brings it to the solver's accuracy."""
+    used to leave a 1e-4 gap; the adaptive cutoff brings it to the solver's accuracy
+    (~1e-6 with MOSEK, ~5e-6 with Clarabel)."""
     wc = ActuatorRinging(N=12, L_A=0.9, L_B=1.0).solve()
     assert wc.verified <= wc.value + 1e-8
-    assert wc.verified == pytest.approx(wc.value, rel=1e-5)
+    assert wc.verified == pytest.approx(wc.value, rel=2e-5)

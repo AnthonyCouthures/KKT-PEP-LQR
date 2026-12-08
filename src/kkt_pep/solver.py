@@ -25,8 +25,12 @@ def _mosek_tol(tol: float) -> dict:
 # (label suffix, cvxpy options), most accurate first.
 LADDERS = {
     # Clarabel needs a slightly larger static regularization than its default on these
-    # SDPs (otherwise it can stop early on the coupled problems).
-    "CLARABEL": [("", dict(max_iter=500, static_regularization_constant=1e-7)),
+    # SDPs (otherwise it can stop early on the coupled problems). Tolerances tighter than
+    # its defaults (1e-8) keep the fitted plant on the boundary of its class: the Riccati
+    # check then agrees to ~5e-6 instead of ~1e-4.
+    "CLARABEL": [("", dict(max_iter=500, static_regularization_constant=1e-7, tol_gap_abs=1e-10,
+                           tol_gap_rel=1e-10, tol_feas=1e-10, tol_ktratio=1e-8)),
+                 ("default tol", dict(max_iter=500, static_regularization_constant=1e-7)),
                  ("reg=1e-6", dict(max_iter=500, static_regularization_constant=1e-6))],
     # Tight tolerances: the plant is recovered from square roots of Gram entries and fitted
     # by a second small SDP (reconstruct.py), and a looser solve leaves the fitted matrices

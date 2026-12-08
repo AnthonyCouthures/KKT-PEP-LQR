@@ -146,6 +146,12 @@ pytest
 The tests check that the KKT encoding is exact on random plants (no solver involved), compare Theorems 2-3 and
 Proposition 2 with the SDP, and check the numbers quoted in the paper against the stored data.
 
+## Use of AI
+
+The code was written with the AI coding assistant Claude Code (model Claude Opus 5.5), under the direction of the
+authors. [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md) says what the assistant did, what the authors did, and how the
+results were checked.
+
 ## Citation
 
 ```bibtex
