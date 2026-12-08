@@ -4,18 +4,25 @@
  * The SDPs are not solved here: the page shows the stored worst cases of the paper's sweeps
  * (docs/data/*.js, written by `python -m kkt_pep.web`). The closed forms of the paper and the
  * Riccati recursion are computed in the browser (ports of kkt_pep/closed_forms.py and lqr.py).
+ *
+ * Use: <link rel="stylesheet" href="app.css"> <div id="kkt-pep-app"></div> <script src="app.js"></script>.
+ * The data is read from data/ next to this file; a ?v=... on the script URL is passed on to the data files
+ * (cache busting). Colors are CSS variables (see app.css), so a host site can theme the explorer.
  */
 "use strict";
+(() => {
 
 // =============================================================== data loading
+const SCRIPT_URL = new URL(document.currentScript.src, location.href);
+const DATA_URL = name => new URL(`data/${name}.js${SCRIPT_URL.search}`, SCRIPT_URL).href;
 const loaded = {};
 function loadSweep(name) {
   if (!loaded[name]) {
     loaded[name] = new Promise((resolve, reject) => {
       const s = document.createElement("script");
-      s.src = `data/${name}.js`;
+      s.src = DATA_URL(name);
       s.onload = () => resolve(window.KKT_PEP_DATA[name]);
-      s.onerror = () => reject(new Error(`could not load data/${name}.js`));
+      s.onerror = () => reject(new Error(`could not load ${s.src}`));
       document.head.appendChild(s);
     });
   }
@@ -210,8 +217,6 @@ function h(tag, attrs = {}, ...children) {
   return el;
 }
 
-function cssColor(name) { return getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim(); }
-
 function niceTicks(lo, hi, count = 5) {
   if (hi - lo < 1e-12) { lo -= 0.5; hi += 0.5; }
   const raw = (hi - lo) / count, mag = 10 ** Math.floor(Math.log10(raw)), f = raw / mag;
@@ -226,11 +231,11 @@ const DASH = { solid: "", dashed: "6 4", dotted: "1.5 3.5" };
 
 function legendKey(item) {
   const svg = item.kind === "points"
-    ? `<svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" style="fill:var(--${item.color})"/></svg>`
+    ? `<svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" style="fill:var(--kkt-${item.color})"/></svg>`
     : `<svg width="22" height="10" viewBox="0 0 22 10"><line x1="1" y1="5" x2="21" y2="5" stroke-linecap="round"
-         style="stroke:var(--${item.color});stroke-width:2;stroke-dasharray:${DASH[item.dash || "solid"]}"/>
-         ${item.kind === "linepoints" ? `<circle cx="11" cy="5" r="3.2" style="fill:var(--${item.color})"/>` : ""}</svg>`;
-  return h("span", { class: "key", html: svg + `<span>${item.name}</span>` });
+         style="stroke:var(--kkt-${item.color});stroke-width:2;stroke-dasharray:${DASH[item.dash || "solid"]}"/>
+         ${item.kind === "linepoints" ? `<circle cx="11" cy="5" r="3.2" style="fill:var(--kkt-${item.color})"/>` : ""}</svg>`;
+  return h("span", { class: "kkt-key", html: svg + `<span>${item.name}</span>` });
 }
 
 /**
@@ -257,42 +262,42 @@ function lineChart(spec) {
 
   let g = "";
   for (const t of yt.ticks) if (t >= y0 - 1e-12 && t <= y1 + 1e-12)
-    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--grid);stroke-width:1"/>
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(t)}" y2="${Y(t)}" style="stroke:var(--kkt-grid);stroke-width:1"/>
           <text x="${m.l - 6}" y="${Y(t) + 3.5}" text-anchor="end">${+t.toFixed(6)}</text>`;
   for (const t of xt) if (t >= x0 && t <= x1)
     g += `<text x="${X(t)}" y="${H - m.b + 16}" text-anchor="middle">${+t.toFixed(6)}</text>`;
-  g += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" style="stroke:var(--axis);stroke-width:1"/>`;
+  g += `<line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" style="stroke:var(--kkt-axis);stroke-width:1"/>`;
   g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 6}" text-anchor="middle">${svgLabel(spec.xLabel)}</text>`;
   g += `<text transform="translate(13 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${svgLabel(spec.yLabel)}</text>`;
   for (const r of spec.refs || [])
     g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(r.y)}" y2="${Y(r.y)}" stroke-linecap="round"
-            style="stroke:var(--${r.color});stroke-width:1.5;stroke-dasharray:${DASH[r.dash || "dashed"]}"/>`;
+            style="stroke:var(--kkt-${r.color});stroke-width:1.5;stroke-dasharray:${DASH[r.dash || "dashed"]}"/>`;
   for (const s of spec.series) {
     if (s.kind !== "points") {
       const d = s.data.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join("");
       g += `<path d="${d}" fill="none" stroke-linejoin="round" stroke-linecap="round"
-              style="stroke:var(--${s.color});stroke-width:2;stroke-dasharray:${DASH[s.dash || "solid"]}"/>`;
+              style="stroke:var(--kkt-${s.color});stroke-width:2;stroke-dasharray:${DASH[s.dash || "solid"]}"/>`;
     }
     if (s.kind !== "line")
       for (const p of s.data)
         g += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${s.kind === "points" ? 4.2 : 3.4}"
-                style="fill:var(--${s.color});stroke:var(--surface);stroke-width:2"/>`;
+                style="fill:var(--kkt-${s.color});stroke:var(--kkt-surface);stroke-width:2"/>`;
   }
   if (spec.mark)
     g += `<circle cx="${X(spec.mark.x)}" cy="${Y(spec.mark.y)}" r="7.5"
-            style="fill:var(--red);stroke:var(--surface);stroke-width:2.5"/>
-          <circle cx="${X(spec.mark.x)}" cy="${Y(spec.mark.y)}" r="10.5" fill="none" style="stroke:var(--red);stroke-width:1.2"/>`;
-  g += `<line class="cross" y1="${m.t}" y2="${H - m.b}" style="stroke:var(--axis);stroke-width:1;display:none"/>`;
+            style="fill:var(--kkt-red);stroke:var(--kkt-surface);stroke-width:2.5"/>
+          <circle cx="${X(spec.mark.x)}" cy="${Y(spec.mark.y)}" r="10.5" fill="none" style="stroke:var(--kkt-red);stroke-width:1.2"/>`;
+  g += `<line class="cross" y1="${m.t}" y2="${H - m.b}" style="stroke:var(--kkt-axis);stroke-width:1;display:none"/>`;
   g += `<rect class="hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"
           style="cursor:${spec.onPick ? "pointer" : "crosshair"}"/>`;
 
   const legendItems = spec.series.map(s => ({ name: s.name, color: s.color, kind: s.kind, dash: s.dash }))
     .concat((spec.refs || []).map(r => ({ name: r.name, color: r.color, kind: "line", dash: r.dash || "dashed" })));
   if (spec.mark) legendItems.push({ name: spec.mark.name, color: "red", kind: "points" });
-  const tip = h("div", { class: "tooltip" });
+  const tip = h("div", { class: "kkt-tip" });
   const svgWrap = h("div", { html: `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${spec.title}">${g}</svg>` });
-  const box = h("div", { class: "chart" }, h("h3", {}, spec.title), h("div", { class: "sub", html: spec.sub || "" }),
-                h("div", { class: "legend" }, legendItems.map(legendKey)), svgWrap, tip);
+  const box = h("div", { class: "kkt-chart" }, h("div", { class: "kkt-chart-title" }, spec.title), h("div", { class: "kkt-chart-sub", html: spec.sub || "" }),
+                h("div", { class: "kkt-legend" }, legendItems.map(legendKey)), svgWrap, tip);
 
   // hover: crosshair at the nearest x carrying data, tooltip with every series there
   const svg = svgWrap.querySelector("svg"), cross = svg.querySelector(".cross"), hit = svg.querySelector(".hit");
@@ -307,7 +312,7 @@ function lineChart(spec) {
     cross.setAttribute("x1", X(xv)); cross.setAttribute("x2", X(xv)); cross.style.display = "";
     const rows = spec.series.map(s => [s, s.data.find(p => close(p[0], xv))]).filter(([, p]) => p);
     tip.innerHTML = `<div><b>${htmlLabel(spec.xLabel)} = ${fmtParam(xv)}</b></div>` + rows.map(([s, p]) =>
-      `<div class="row">${legendKey(s).innerHTML.split("<span>")[0]}<span>${s.name}</span><span class="num">${fmt(p[1])}</span></div>`).join("");
+      `<div class="kkt-tip-row">${legendKey(s).innerHTML.split("<span>")[0]}<span>${s.name}</span><span class="kkt-tip-num">${fmt(p[1])}</span></div>`).join("");
     const r = box.getBoundingClientRect(), sr = svg.getBoundingClientRect();
     tip.style.display = "block";
     const left = sr.left - r.left + X(xv) / W * sr.width + 14;
@@ -331,33 +336,31 @@ function lineChart(spec) {
 function heatmap(M, n, title) {
   const rows = M.length, cols = M[0].length, cell = 10, W = cols * cell, Hm = rows * cell;
   const vmax = Math.max(1e-12, ...M.flat().map(Math.abs));
-  const rgb = c => { const d = document.createElement("div"); d.style.color = c; document.body.append(d);
-                     const v = getComputedStyle(d).color.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number); d.remove(); return v; };
-  const [neg, mid, pos] = [rgb(cssColor("blue")), rgb(cssColor("neutral")), rgb(cssColor("red"))];
+  // colors stay CSS expressions, so a theme switch of the host page recolors the map without a redraw
   const color = v => {
-    const t = Math.min(1, Math.abs(v) / vmax), end = v < 0 ? neg : pos;
-    return `rgb(${mid.map((c, i) => Math.round(c + (end[i] - c) * t)).join(",")})`;
+    const pct = Math.round(100 * Math.min(1, Math.abs(v) / vmax));
+    return `color-mix(in srgb, var(--kkt-${v < 0 ? "blue" : "red"}) ${pct}%, var(--kkt-neutral))`;
   };
   let g = "";
   M.forEach((row, i) => row.forEach((v, j) => {
-    g += `<rect x="${j * cell}" y="${i * cell}" width="${cell}" height="${cell}" fill="${color(v)}"/>`;
+    g += `<rect x="${j * cell}" y="${i * cell}" width="${cell}" height="${cell}" style="fill:${color(v)}"/>`;
   }));
-  g += `<line x1="${n * cell}" x2="${n * cell}" y1="-3" y2="${Hm + 3}" style="stroke:var(--ink);stroke-width:${Math.max(1, cell / 6)}"/>`;
+  g += `<line x1="${n * cell}" x2="${n * cell}" y1="-3" y2="${Hm + 3}" style="stroke:var(--kkt-ink);stroke-width:${Math.max(1, cell / 6)}"/>`;
   // the SVG is scaled to `width` px: size the color bar and its labels in screen pixels
   const width = Math.min(380, Math.max(150, cols * 28)), px = (W + 4) / width;
   const barY = Hm + 12 * px, barH = 8 * px, barW = W, fs = 11 * px, gid = `g${Math.random().toString(36).slice(2)}`;
-  g += `<defs><linearGradient id="${gid}"><stop offset="0" stop-color="rgb(${neg})"/><stop offset=".5" stop-color="rgb(${mid})"/>
-        <stop offset="1" stop-color="rgb(${pos})"/></linearGradient></defs>
+  g += `<defs><linearGradient id="${gid}"><stop offset="0" style="stop-color:var(--kkt-blue)"/>
+        <stop offset=".5" style="stop-color:var(--kkt-neutral)"/><stop offset="1" style="stop-color:var(--kkt-red)"/></linearGradient></defs>
         <rect x="0" y="${barY}" width="${barW}" height="${barH}" fill="url(#${gid})"/>
         <text x="0" y="${barY + barH + fs * 1.1}" style="font-size:${fs}px">${fmt(-vmax, 3)}</text>
         <text x="${barW / 2}" y="${barY + barH + fs * 1.1}" text-anchor="middle" style="font-size:${fs}px">0</text>
         <text x="${barW}" y="${barY + barH + fs * 1.1}" text-anchor="end" style="font-size:${fs}px">${fmt(vmax, 3)}</text>`;
   const Htot = barY + barH + fs * 1.5;
-  const tip = h("div", { class: "tooltip" });
+  const tip = h("div", { class: "kkt-tip" });
   const wrap = h("div", { html: `<svg viewBox="-2 -4 ${W + 4} ${Htot + 4}" style="max-width:${width}px" role="img"
                                    aria-label="${title}">${g}</svg>` });
-  const box = h("div", { class: "chart" }, h("h3", {}, title),
-                h("div", { class: "sub" }, `n = ${n}, m = ${cols - n}  ·  left of the bar: A*, right: B*`), wrap, tip);
+  const box = h("div", { class: "kkt-chart" }, h("div", { class: "kkt-chart-title" }, title),
+                h("div", { class: "kkt-chart-sub" }, `n = ${n}, m = ${cols - n}  ·  left of the bar: A*, right: B*`), wrap, tip);
   const svg = wrap.querySelector("svg");
   svg.addEventListener("mousemove", evt => {
     const r = svg.getBoundingClientRect(), sx = (W + 4) / r.width;
@@ -375,8 +378,8 @@ function heatmap(M, n, title) {
 }
 
 function tile(label, value, note) {
-  return h("div", { class: "tile" }, h("div", { class: "label" }, label), h("div", { class: "value" }, value),
-           note ? h("div", { class: "note", html: note }) : null);
+  return h("div", { class: "kkt-tile" }, h("div", { class: "kkt-tile-label" }, label), h("div", { class: "kkt-tile-value" }, value),
+           note ? h("div", { class: "kkt-tile-note", html: note }) : null);
 }
 
 function plantTile(rec) {
@@ -586,8 +589,8 @@ const EXAMPLES = {
 function controlEl(c, st, set) {
   const values = typeof c.values === "function" ? c.values(st) : c.values;
   if (c.type === "seg") {
-    return h("div", { class: "control" }, h("span", { class: "name", html: c.label }),
-      h("div", { class: "seg", role: "group" }, values.map(v => h("button", {
+    return h("div", { class: "kkt-control" }, h("span", { class: "kkt-control-name", html: c.label }),
+      h("div", { class: "kkt-seg", role: "group" }, values.map(v => h("button", {
         "aria-pressed": String(close(v, st[c.key])), onclick: () => set({ [c.key]: v }),
       }, fmtParam(v)))));
   }
@@ -598,7 +601,7 @@ function controlEl(c, st, set) {
   input.addEventListener("input", () => { out.textContent = fmtParam(values[+input.value]); });
   input.addEventListener("change", () => set({ [c.key]: values[+input.value] }));
   input.addEventListener("keyup", () => set({ [c.key]: values[+input.value] }));
-  return h("div", { class: "control" }, h("span", { class: "name", html: c.label }), input, out);
+  return h("div", { class: "kkt-control" }, h("span", { class: "kkt-control-name", html: c.label }), input, out);
 }
 
 /** Snap every state value to one present in the data (e.g. M after N changed). */
@@ -612,10 +615,10 @@ function snap(ex, st, data) {
 
 async function showExample(panel, key) {
   const ex = EXAMPLES[key];
-  panel.replaceChildren(h("p", { class: "panel-text" }, "Loading…"));
+  panel.replaceChildren(h("p", { class: "kkt-text" }, "Loading…"));
   let data;
   try { data = await loadSweep(ex.sweep); } catch (err) {
-    panel.replaceChildren(h("p", { class: "error" }, err.message)); return;
+    panel.replaceChildren(h("p", { class: "kkt-error" }, err.message)); return;
   }
   const st = ex.state;
   const render = () => {
@@ -624,10 +627,10 @@ async function showExample(panel, key) {
     const set = patch => { Object.assign(st, patch); render(); };
     const { tiles, charts } = ex.view(st, data, set);
     panel.replaceChildren(
-      h("p", { class: "panel-text", html: ex.text }),
-      h("div", { class: "controls" }, ex.controls(data).map(c => controlEl(c, st, set))),
-      h("div", { class: "tiles" }, tiles),
-      h("div", { class: "charts" }, charts));
+      h("p", { class: "kkt-text", html: ex.text }),
+      h("div", { class: "kkt-controls" }, ex.controls(data).map(c => controlEl(c, st, set))),
+      h("div", { class: "kkt-tiles" }, tiles),
+      h("div", { class: "kkt-charts" }, charts));
     window.scrollTo(0, scrollY);
   };
   render();
@@ -655,7 +658,7 @@ function showOwnPlant(panel) {
       A = parseMatrix(Abox.value); B = parseMatrix(Bbox.value);
       if (A.length !== A[0].length) throw new Error("A must be square");
       if (B.length !== A.length) throw new Error(`B must have ${A.length} rows`);
-    } catch (err) { out.replaceChildren(h("p", { class: "error" }, `Could not read the matrices: ${err.message}`)); return; }
+    } catch (err) { out.replaceChildren(h("p", { class: "kkt-error" }, `Could not read the matrices: ${err.message}`)); return; }
     const N = Math.max(2, Math.min(30, Math.round(+Nin.value || 4))), kind = crit.value;
     const LAv = LA.norm2(A), LBv = LA.norm2(B);
     const { value, x0 } = worstInitialState(A, B, N, kind);
@@ -686,25 +689,25 @@ function showOwnPlant(panel) {
                          data: series(tM.x.map(x => Math.sqrt(LA.dot(x, x)))) });
     }
     out.replaceChildren(
-      h("div", { class: "tiles" },
+      h("div", { class: "kkt-tiles" },
         tile("Your plant, worst x₀", fmt(value), `x₀ = [${x0.map(v => fmt(v, 3)).join(", ")}]`),
         tile("Worst plant of the class", cls === null ? "–" : fmt(cls),
              `‖A‖ ≤ ${fmt(LAv, 3)}, ‖B‖ ≤ ${fmt(LBv, 3)}, any dimension<br>${clsNote}`),
         tile("Your plant reaches", cls ? `${fmt(100 * value / cls, 1)}%` : "–", "of the worst case of its class")),
-      h("div", { class: "charts" }, lineChart({
+      h("div", { class: "kkt-charts" }, lineChart({
         title: "Your plant from its worst initial state", sub: "optimal LQR trajectory (Riccati)",
         xLabel: "time step t", yLabel: "‖x_t‖", xInteger: true, yFrom0: true, series: chartSeries })));
   };
   panel.replaceChildren(
-    h("p", { class: "panel-text", html: `<b>Your own plant.</b> Type a plant (A, B) and pick a criterion. The page computes
+    h("p", { class: "kkt-text", html: `<b>Your own plant.</b> Type a plant (A, B) and pick a criterion. The page computes
       its worst initial state with the Riccati recursion, and compares it with the worst plant of its class
       ‖A‖ ≤ ‖A‖₂, ‖B‖ ≤ ‖B‖₂ in every dimension (closed form, or stored SDP). Rows on separate lines or separated by “;”.` }),
-    h("div", { class: "controls" },
-      h("div", { class: "control" }, h("span", { class: "name" }, "A"), Abox),
-      h("div", { class: "control" }, h("span", { class: "name" }, "B"), Bbox),
-      h("div", { class: "control", style: "flex-direction:column;align-items:flex-start" },
+    h("div", { class: "kkt-controls" },
+      h("div", { class: "kkt-control" }, h("span", { class: "kkt-control-name" }, "A"), Abox),
+      h("div", { class: "kkt-control" }, h("span", { class: "kkt-control-name" }, "B"), Bbox),
+      h("div", { class: "kkt-control", style: "flex-direction:column;align-items:flex-start" },
         h("label", {}, "criterion ", crit), h("label", {}, "horizon N ", Nin),
-        h("button", { class: "btn", onclick: evaluate }, "Evaluate"))),
+        h("button", { class: "kkt-btn", onclick: evaluate }, "Evaluate"))),
     out);
   evaluate();
 }
@@ -712,13 +715,24 @@ function showOwnPlant(panel) {
 // =============================================================== tabs
 const TABS = { ...Object.fromEntries(Object.entries(EXAMPLES).map(([k, ex]) => [k, ex.tab])), "own-plant": "Your own plant" };
 
+const root = document.getElementById("kkt-pep-app");
+root.classList.add("kkt-app");
+const tabs = h("div", { class: "kkt-tabs", role: "tablist" });
+const panel = h("div", { role: "tabpanel" });
+root.replaceChildren(tabs, panel);
+
+/** The open tab is kept in the URL hash (#ringing, ...) so a link can point to it. */
 function route() {
   const key = location.hash.slice(1) in TABS ? location.hash.slice(1) : "first-step";
-  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.key === key)));
-  const panel = document.getElementById("panel");
+  tabs.querySelectorAll("button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.key === key)));
   if (key === "own-plant") showOwnPlant(panel); else showExample(panel, key);
 }
 
-document.getElementById("tabs").append(...Object.entries(TABS).map(([key, label]) =>
+tabs.append(...Object.entries(TABS).map(([key, label]) =>
   h("button", { role: "tab", "data-key": key, onclick: () => { history.replaceState(null, "", `#${key}`); route(); } }, label)));
+// a link to #ringing etc. opens that tab; other anchors of the host page (#how-it-works, ...) are left alone
+window.addEventListener("hashchange", () => {
+  if (location.hash.slice(1) in TABS) { route(); root.scrollIntoView(); }
+});
 route();
+})();

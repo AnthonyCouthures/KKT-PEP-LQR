@@ -1,0 +1,90 @@
+/* Styles of the KKT-PEP explorer (app.js). Every class starts with kkt- so the explorer can be dropped
+ * into another site (e.g. a Quarto/Bootstrap page) without clashes.
+ *
+ * Colors are CSS variables. The neutrals follow the host site when it defines --site-* variables and
+ * --bs-primary (Bootstrap); otherwise the light values below are used. :where() gives these defaults
+ * zero specificity, so any `:root { --kkt-...: ... }` of the host (e.g. a dark theme) wins.
+ * Series colors are those of the paper figures, checked for color-vision deficiency and contrast. */
+:where(:root) {
+  --kkt-surface: var(--site-surface, #ffffff);
+  --kkt-surface-2: var(--site-surface-alt, #f6f7f9);
+  --kkt-ink: var(--site-text, #1d2433);
+  --kkt-heading: var(--site-heading, #1d2433);
+  --kkt-ink-2: var(--site-muted, #545d6e);
+  --kkt-grid: var(--site-border, #e4e7ec);
+  --kkt-axis: #b9bfca;
+  --kkt-accent: var(--bs-primary, #006AA3);
+  --kkt-on-accent: var(--bs-body-bg, #ffffff);
+  --kkt-red: #C1121F;
+  --kkt-blue: #006AA3;
+  --kkt-orange: #CC7A00;
+  --kkt-gray: #737b88;
+  --kkt-neutral: var(--site-surface-strong, #eceef1);
+  --kkt-radius: 8px;
+}
+
+.kkt-app { font-size: 0.95rem; line-height: 1.5; color: var(--kkt-ink); }
+.kkt-app * { box-sizing: border-box; }
+
+/* tabs */
+.kkt-tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--kkt-grid); margin-bottom: 1rem; }
+.kkt-tabs button { font: inherit; background: none; border: none; border-radius: 0; color: var(--kkt-ink-2);
+                   padding: 0.45rem 0.8rem; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; }
+.kkt-tabs button:hover { color: var(--kkt-heading); }
+.kkt-tabs button[aria-selected="true"] { color: var(--kkt-heading); border-bottom-color: var(--kkt-accent); font-weight: 600; }
+
+.kkt-text { color: var(--kkt-ink); margin: 0 0 0.75rem; }
+.kkt-text b { color: var(--kkt-heading); }
+
+/* controls card */
+.kkt-controls { display: flex; flex-wrap: wrap; gap: 0.75rem 1.75rem; align-items: center; margin: 0.75rem 0 1rem;
+                padding: 0.75rem 1.1rem; background: var(--kkt-surface-2); border: 1px solid var(--kkt-grid);
+                border-radius: var(--kkt-radius); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04); }
+.kkt-control { display: flex; align-items: center; gap: 0.6rem; }
+.kkt-control-name { font-size: 0.82rem; font-weight: 600; color: var(--kkt-ink-2); min-width: 2rem; }
+.kkt-control output { font: 0.85rem/1 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--kkt-heading);
+                      min-width: 3rem; }
+.kkt-control label { font-size: 0.82rem; font-weight: 600; color: var(--kkt-ink-2); }
+.kkt-seg { display: inline-flex; border: 1px solid var(--kkt-grid); border-radius: 4px; overflow: hidden; }
+.kkt-seg button { font: inherit; font-size: 0.82rem; background: var(--kkt-surface); color: var(--kkt-ink); border: none;
+                  border-radius: 0; padding: 0.2rem 0.65rem; cursor: pointer; border-left: 1px solid var(--kkt-grid); }
+.kkt-seg button:first-child { border-left: none; }
+.kkt-seg button[aria-pressed="true"] { background: var(--kkt-accent); color: var(--kkt-on-accent); font-weight: 600; }
+.kkt-app input[type=range] { width: 190px; accent-color: var(--kkt-accent); }
+.kkt-app textarea { font: 0.85rem/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; background: var(--kkt-surface);
+                    color: var(--kkt-heading); border: 1px solid var(--kkt-grid); border-radius: 4px; padding: 0.3rem 0.45rem; }
+.kkt-app select, .kkt-app input[type=number] { font: inherit; font-size: 0.85rem; background: var(--kkt-surface);
+                    color: var(--kkt-heading); border: 1px solid var(--kkt-grid); border-radius: 4px; padding: 0.15rem 0.4rem; }
+.kkt-btn { font: inherit; font-size: 0.82rem; font-weight: 600; padding: 0.3rem 0.8rem; border-radius: 4px; border: none;
+           background: var(--kkt-accent); color: var(--kkt-on-accent); cursor: pointer; }
+.kkt-btn:hover { filter: brightness(90%); }
+
+/* stat tiles */
+.kkt-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.65rem; margin-bottom: 1rem; }
+.kkt-tile { border: 1px solid var(--kkt-grid); border-radius: var(--kkt-radius); padding: 0.6rem 0.8rem; }
+.kkt-tile-label { font-size: 0.8rem; color: var(--kkt-ink-2); }
+.kkt-tile-value { font-size: 1.35rem; font-weight: 600; color: var(--kkt-heading); font-variant-numeric: tabular-nums; }
+.kkt-tile-note { font-size: 0.78rem; color: var(--kkt-ink-2); }
+
+/* charts */
+.kkt-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+.kkt-chart { border: 1px solid var(--kkt-grid); border-radius: var(--kkt-radius); padding: 0.65rem 0.8rem 0.4rem;
+             position: relative; }
+.kkt-chart-title { font-size: 1rem; font-weight: 600; color: var(--kkt-heading); }
+.kkt-chart-sub { font-size: 0.8rem; color: var(--kkt-ink-2); margin-bottom: 0.25rem; min-height: 1.2em; }
+.kkt-legend { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; font-size: 0.8rem; color: var(--kkt-ink-2); }
+.kkt-key { display: inline-flex; align-items: center; gap: 0.35rem; }
+.kkt-chart > div > svg { display: block; width: 100%; height: auto; overflow: visible; }
+.kkt-legend svg, .kkt-tip svg { display: inline-block; flex: none; }
+.kkt-app svg text { fill: var(--kkt-ink-2); font-size: 11px; }
+.kkt-tip { position: absolute; pointer-events: none; background: var(--kkt-surface); color: var(--kkt-ink);
+           border: 1px solid var(--kkt-grid); border-radius: 6px; padding: 0.35rem 0.55rem; font-size: 0.78rem;
+           box-shadow: 0 4px 14px rgba(0, 0, 0, .15); white-space: nowrap; display: none; z-index: 5; }
+.kkt-tip-row { display: flex; align-items: center; gap: 0.4rem; }
+.kkt-tip-num { font-variant-numeric: tabular-nums; margin-left: auto; padding-left: 0.6rem; font-weight: 600; }
+.kkt-app details { margin-top: 0.75rem; }
+.kkt-app summary { cursor: pointer; color: var(--kkt-ink-2); font-size: 0.85rem; }
+.kkt-app table { border-collapse: collapse; font-size: 0.82rem; margin: 0.4rem 0 0.3rem; font-variant-numeric: tabular-nums; }
+.kkt-app th, .kkt-app td { padding: 0.15rem 0.6rem; border-bottom: 1px solid var(--kkt-grid); text-align: right; }
+.kkt-app th { color: var(--kkt-ink-2); font-weight: 600; }
+.kkt-error { color: var(--kkt-red); font-weight: 600; }
