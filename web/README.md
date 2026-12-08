@@ -13,10 +13,9 @@ and the Riccati recursion itself (ports of `closed_forms.py` and `lqr.py`, check
 
 ## Viewing it
 
-* **From this repository:** open `index.html` in a browser (works from the disk), or serve the folder,
-  e.g. `python -m http.server --directory docs`.
-* **GitHub Pages:** in the repository settings, Pages, deploy from branch `main`, folder `/docs`. The page is
-  then at `https://<user>.github.io/KKT-PEP-LQR/`. (Pages needs a public repository on a free plan.)
+* **Online:** [anthonycouthures.github.io/Simulations/KKT_PEP_Explorer.html](https://anthonycouthures.github.io/Simulations/KKT_PEP_Explorer.html), with explanations of the four examples.
+* **From this repository:** open `web/index.html` in a browser (works from the disk), or serve the folder,
+  e.g. `python -m http.server --directory web`.
 * **Inside another website** (this is how it runs on anthonycouthures.github.io): copy `app.js`, `app.css`
   and `data/` into one folder of the site, then put on the page
 
@@ -31,11 +30,5 @@ and the Riccati recursion itself (ports of `closed_forms.py` and `lqr.py`, check
   The colors are the `--kkt-*` CSS variables of `app.css`: the neutral ones follow the site's `--site-*`
   variables and Bootstrap's `--bs-primary` when they exist, and a site can override any of them, e.g. the
   series colors in its dark theme.
-* **Embedded as a frame:** with GitHub Pages on,
-
-  ```html
-  <iframe src="https://anthonycouthures.github.io/KKT-PEP-LQR/" width="100%" height="1500"
-          style="border:0" title="Worst-case LQR explorer"></iframe>
-  ```
 
 `index.html` follows the reader's light or dark mode.

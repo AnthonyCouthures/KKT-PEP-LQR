@@ -1,6 +1,6 @@
-"""Export the stored worst cases for the static web page (docs/index.html).
+"""Export the stored worst cases for the static web page (web/index.html).
 
-    python -m kkt_pep.web            # writes docs/data/<sweep>.js
+    python -m kkt_pep.web            # writes web/data/<sweep>.js
 
 The page cannot solve SDPs: it shows the stored ones (data/<sweep>/worst_cases.jsonl)
 and computes the closed forms and the Riccati recursion itself. Each file keeps,
@@ -20,7 +20,7 @@ from .data import load_records, repo_folder
 from .lqr import quadratic_cost
 from .results import WorstCase
 
-WEB_DATA = repo_folder("docs") / "data"
+WEB_DATA = repo_folder("web") / "data"
 SWEEPS = ("first_step", "ringing", "anisotropic", "horizon")
 
 

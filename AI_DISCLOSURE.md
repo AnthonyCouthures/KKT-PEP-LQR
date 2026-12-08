@@ -25,7 +25,7 @@ written by A. Couthures with AI coding assistance (Claude Code and Gemini).
 * **Code.** Wrote the `kkt_pep` package, the figure scripts, the dashboards and notebook, and the tests. It ported
   the prototypes into one package: it removed duplicated code, named variables after the paper's symbols, and added
   docstrings that cite the equations.
-* **Documentation.** Wrote the README, `CITATION.cff`, `.zenodo.json`, `environment.yml`, `CLAUDE.md` and the CI
+* **Documentation.** Wrote the README, `CITATION.cff`, `.zenodo.json`, `environment.yml` and the CI
   workflow.
 * **Data and figures.** Ran every sweep in `data/` with MOSEK and drew every figure in `figures/` from that data.
 * **Fixes, found while checking the results:**

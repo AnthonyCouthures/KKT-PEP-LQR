@@ -14,7 +14,7 @@ It does three things:
 1. **Reproduces every figure** of the paper, from stored data in seconds or by re-solving every SDP.
 2. **Lets you explore** the four examples in an interactive notebook. Each slider change solves the SDP again and shows the bound, the worst-case trajectories and the worst-case plant.
    A lighter [web page](https://anthonycouthures.github.io/Simulations/KKT_PEP_Explorer.html) shows the same examples from the stored results, with no installation
-   (source in [`docs/`](docs/)).
+   (source in [`web/`](web/)).
 3. **Publishes the worst cases themselves**: for every point of every figure, the explicit plant $(A^\*, B^\*)$, the initial state and the optimal LQR trajectories are stored as plain text.
 
 ## The idea in one paragraph
@@ -74,10 +74,10 @@ The sweeps behind the data are defined in one place, [`sweeps.py`](src/kkt_pep/s
 
 ## Web page
 
-[`docs/`](docs/) holds a static page with the four examples and a "your own plant" calculator. It shows the
+[`web/`](web/) holds a static page with the four examples and a "your own plant" calculator. It shows the
 stored SDP solutions and computes the closed forms and the Riccati recursion in the browser, so it needs no
-Python and can be hosted anywhere (GitHub Pages, a personal website). Open `docs/index.html` to try it, and
-see [`docs/README.md`](docs/README.md) for hosting. After recomputing data, refresh it with `python -m kkt_pep.web`.
+Python and can be hosted anywhere. It runs [online](https://anthonycouthures.github.io/Simulations/KKT_PEP_Explorer.html); open `web/index.html` to try it locally, and
+see [`web/README.md`](web/README.md) to host it elsewhere. After recomputing data, refresh it with `python -m kkt_pep.web`.
 
 ## Using the code
 

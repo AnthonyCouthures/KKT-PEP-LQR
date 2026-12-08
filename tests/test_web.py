@@ -1,4 +1,4 @@
-"""The web page (docs/) shows the stored worst cases: its data files must match data/."""
+"""The web page (web/) shows the stored worst cases: its data files must match data/."""
 import json
 
 import pytest

@@ -2,7 +2,7 @@
  * estimation". Plain JavaScript, no dependencies, works from a web server or from the disk.
  *
  * The SDPs are not solved here: the page shows the stored worst cases of the paper's sweeps
- * (docs/data/*.js, written by `python -m kkt_pep.web`). The closed forms of the paper and the
+ * (web/data/*.js, written by `python -m kkt_pep.web`). The closed forms of the paper and the
  * Riccati recursion are computed in the browser (ports of kkt_pep/closed_forms.py and lqr.py).
  *
  * Use: <link rel="stylesheet" href="app.css"> <div id="kkt-pep-app"></div> <script src="app.js"></script>.
