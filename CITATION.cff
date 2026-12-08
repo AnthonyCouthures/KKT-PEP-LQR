@@ -7,13 +7,16 @@ authors:
   - family-names: Couthures
     given-names: Anthony
     affiliation: "ICTEAM, UCLouvain"
+    orcid: "https://orcid.org/0009-0008-6102-9356"
   - family-names: Bianchin
     given-names: Gianluca
     affiliation: "ICTEAM, UCLouvain"
   - family-names: Hendrickx
     given-names: Julien M.
     affiliation: "ICTEAM, UCLouvain"
+doi: "10.5281/zenodo.24981419"   # all versions on Zenodo (concept DOI)
 repository-code: "https://github.com/AnthonyCouthures/KKT-PEP-LQR"
+url: "https://anthonycouthures.github.io/Simulations/KKT_PEP_Explorer.html"
 license: MIT
 keywords:
   - LQR
@@ -28,6 +31,7 @@ preferred-citation:
   authors:
     - family-names: Couthures
       given-names: Anthony
+      orcid: "https://orcid.org/0009-0008-6102-9356"
     - family-names: Bianchin
       given-names: Gianluca
     - family-names: Hendrickx

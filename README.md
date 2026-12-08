@@ -3,6 +3,8 @@
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AnthonyCouthures/KKT-PEP-LQR/blob/main/KKT_PEP_explore.ipynb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24981419.svg)](https://doi.org/10.5281/zenodo.24981419)
+[![Explorer](https://img.shields.io/badge/explorer-in_the_browser-1d5fa8)](https://anthonycouthures.github.io/Simulations/KKT_PEP_Explorer.html)
 
 Companion code of the paper **"Exact Worst-Case Analysis of Finite-Horizon LQR via Performance Estimation"**
 by Anthony Couthures, Gianluca Bianchin and Julien M. Hendrickx (ICTEAM, UCLouvain).
@@ -11,7 +13,8 @@ It does three things:
 
 1. **Reproduces every figure** of the paper, from stored data in seconds or by re-solving every SDP.
 2. **Lets you explore** the four examples in an interactive notebook. Each slider change solves the SDP again and shows the bound, the worst-case trajectories and the worst-case plant.
-   A lighter [web page](docs/) shows the same examples from the stored results, with no installation.
+   A lighter [web page](https://anthonycouthures.github.io/Simulations/KKT_PEP_Explorer.html) shows the same examples from the stored results, with no installation
+   (source in [`docs/`](docs/)).
 3. **Publishes the worst cases themselves**: for every point of every figure, the explicit plant $(A^\*, B^\*)$, the initial state and the optimal LQR trajectories are stored as plain text.
 
 ## The idea in one paragraph
@@ -167,11 +170,22 @@ results were checked.
   title   = {Exact Worst-Case Analysis of Finite-Horizon {LQR} via Performance Estimation},
   author  = {Couthures, Anthony and Bianchin, Gianluca and Hendrickx, Julien M.},
   year    = {2026},
-  note    = {Code: https://github.com/AnthonyCouthures/KKT-PEP-LQR}
+  note    = {Code: https://doi.org/10.5281/zenodo.24981419}
+}
+
+@software{couthures2026kktpepcode,
+  title     = {{KKT-PEP}: exact worst-case analysis of finite-horizon {LQR} via performance estimation (companion code)},
+  author    = {Couthures, Anthony and Bianchin, Gianluca and Hendrickx, Julien M.},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24981419},
+  url       = {https://github.com/AnthonyCouthures/KKT-PEP-LQR}
 }
 ```
 
-(The venue and DOI will be added on publication. `CITATION.cff` holds the same information.)
+The DOI 10.5281/zenodo.24981419 always points to the latest version on [Zenodo](https://doi.org/10.5281/zenodo.24981419); each
+release also has its own DOI, listed there. The venue and DOI of the paper will be added on publication.
+`CITATION.cff` holds the same information.
 
 ## Acknowledgements
 

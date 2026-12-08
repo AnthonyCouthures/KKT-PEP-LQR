@@ -1,14 +1,37 @@
 {
   "title": "KKT-PEP: exact worst-case analysis of finite-horizon LQR via performance estimation (companion code)",
   "upload_type": "software",
-  "description": "Companion code of the paper 'Exact Worst-Case Analysis of Finite-Horizon LQR via Performance Estimation'. It reproduces every figure of the paper from stored data or by re-solving the SDPs, stores the explicit worst-case plants and trajectories, and provides an interactive notebook.",
+  "description": "Companion code of the paper 'Exact Worst-Case Analysis of Finite-Horizon LQR via Performance Estimation'. It reproduces every figure of the paper from stored data or by re-solving the SDPs, stores the explicit worst-case plants and trajectories, and provides an interactive notebook. An interactive explorer of the worst cases runs in the browser at https://anthonycouthures.github.io/Simulations/KKT_PEP_Explorer.html.",
   "creators": [
-    {"name": "Couthures, Anthony", "affiliation": "ICTEAM, UCLouvain"},
-    {"name": "Bianchin, Gianluca", "affiliation": "ICTEAM, UCLouvain"},
-    {"name": "Hendrickx, Julien M.", "affiliation": "ICTEAM, UCLouvain"}
+    {
+      "name": "Couthures, Anthony",
+      "affiliation": "ICTEAM, UCLouvain",
+      "orcid": "0009-0008-6102-9356"
+    },
+    {
+      "name": "Bianchin, Gianluca",
+      "affiliation": "ICTEAM, UCLouvain"
+    },
+    {
+      "name": "Hendrickx, Julien M.",
+      "affiliation": "ICTEAM, UCLouvain"
+    }
   ],
   "license": "MIT",
   "access_right": "open",
-  "keywords": ["LQR", "finite-horizon optimal control", "performance estimation problem", "worst-case analysis",
-               "semidefinite programming", "receding-horizon control"]
+  "keywords": [
+    "LQR",
+    "finite-horizon optimal control",
+    "performance estimation problem",
+    "worst-case analysis",
+    "semidefinite programming",
+    "receding-horizon control"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://anthonycouthures.github.io/Simulations/KKT_PEP_Explorer.html",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
 }
