@@ -1,4 +1,4 @@
-"""Fig. 3: state norms ||x_t|| on the reconstructed worst-case plant (L_A = 0.9, N = 8),
+"""Fig. 3: state norms ||x_t|| on the reconstructed worst-case plant (L_A = 0.95, N = 8),
 optimal LQR vs no input, with the kernel-shift schematic of Lemma 2 as an inset.
 
 Reads the stored worst case of sweep "first_step" (no SDP is solved here).
@@ -12,11 +12,11 @@ from ..style import COLORS, new_figure, save
 
 NAME = "fig_inflation_traj"
 SWEEP = "first_step"
-N, L_A = 8, 0.9
+N, L_A = 8, 0.95
 
 
 def draw_kernel_shift(axi) -> None:
-    """Delay line w -> e_4 -> ... -> e_{N+1} and dead-beat mode v_ker (Lemma 2), in data units."""
+    """Delay line w = e_2 -> e_3 -> ... -> e_N and dead-beat mode v_ker (Lemma 2), in data units."""
     r, fs = 0.5, 6
     red, blue = COLORS["red"], COLORS["blue"]
 
@@ -43,11 +43,11 @@ def draw_kernel_shift(axi) -> None:
     x4, xd, xN = 4.75, 5.95, 7.15                  # delay line
     arrow((xV + r, yw), (x4 - r, yw), red)
     axi.text(0.5 * (xV + bw + x4 - r), yw + 0.2, "$L_A$", ha="center", va="bottom", fontsize=fs, color=red)
-    node(x4, yw, "$e_4$")
+    node(x4, yw, "$e_3$")
     arrow((x4 + r, yw), (xd - 0.3, yw))
     axi.text(xd, yw, r"$\cdot\!\cdot\!\cdot$", ha="center", va="center", fontsize=fs)
     arrow((xd + 0.3, yw), (xN - r, yw))
-    node(xN, yw, r"$e_{N\!+\!1}$", size=5.5)
+    node(xN, yw, "$e_N$")
     axi.text(0.5 * (x4 + xN), yw + 0.7, r"delay line, cost $c_N$", ha="center", va="bottom", fontsize=fs, color=red)
     arrow((xV + r, yv), (4.3, yv), blue)                           # dead-beat mode
     axi.text(0.5 * (xV + bw + 4.3), yv + 0.1, "$0$", ha="center", va="bottom", fontsize=fs, color=blue)
@@ -84,7 +84,8 @@ def draw():
                 xytext=(0.15, nx[1] + 0.25 * (nx[1] - nx[2]) - 0.75 * (nx[1] - lo)),
                 fontsize=6.5, color=COLORS["red"], ha="left", va="center",
                 arrowprops=dict(arrowstyle="-|>", color=COLORS["red"], lw=0.7, mutation_scale=6, shrinkB=1))
-    ax.set_ylim(lo - 0.42 * (hi - lo), hi + 0.45 * (hi - lo))       # room for the legend and the inset
+    ax.set_xlim(-0.15, N + 0.15)
+    ax.set_ylim(0, hi + 0.45 * (hi - lo))                            # room for the legend and the inset
     draw_kernel_shift(ax.inset_axes([0.415, 0.55, 0.575, 0.43]))
     ax.set_xlabel("Time step $t$")
     ax.set_ylabel(r"$\|x_t\|$")

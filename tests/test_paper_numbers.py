@@ -41,11 +41,12 @@ def test_kernel_shift_realization_N4():
 
 @needs("first_step")
 def test_fig3_values():
-    wc = load_worst_case("first_step", N=8, L_A=0.9)
+    """Fig. 3 caption (L_A = 0.95, N = 8): J* = 3.89 vs J_open = 4.66."""
+    wc = load_worst_case("first_step", N=8, L_A=0.95)
     lqr = wc.trajectories["lqr"]
-    assert np.linalg.norm(lqr.x[1]) == pytest.approx(1.02, abs=5e-3)
-    assert lqr.cost == pytest.approx(3.04, abs=5e-3)
-    assert quadratic_cost(wc.open_loop, np.zeros_like(lqr.u)) == pytest.approx(3.41, abs=5e-3)
+    assert np.linalg.norm(lqr.x[1]) == pytest.approx(1.14, abs=5e-3)
+    assert lqr.cost == pytest.approx(3.89, abs=5e-3)
+    assert quadratic_cost(wc.open_loop, np.zeros_like(lqr.u)) == pytest.approx(4.66, abs=5e-3)
 
 
 # ----------------------------------------------------------------- Sec. IV-B

@@ -52,7 +52,7 @@ class Sweep:
 SWEEPS = {s.name: s for s in [
     Sweep("first_step", "first_step",
           [dict(N=N, L_A=LA) for LA in (0.9, 0.95, 1.0) for N in range(1, 17)],
-          used_for="Fig. 2, Fig. 3 (N=8, L_A=0.9), Sec. IV-A"),
+          used_for="Fig. 2, Fig. 3 (N=8, L_A=0.95), Sec. IV-A"),
     Sweep("ringing", "ringing",
           [dict(N=N, L_A=1.0, L_B=LB) for N in (2, 4, 6, 8, 16) for LB in LB_GRID],
           used_for="Fig. 4 (N <= 8), Sec. IV-B text (N = 16)", scalar=True),

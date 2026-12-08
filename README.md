@@ -59,7 +59,7 @@ PDFs go to `figures/`, with the file names used in the paper source.
 |---|---|---|---|
 | Fig. 1 | (TikZ diagram in the paper source) | | |
 | Fig. 2 | `fig_inflation_bound.pdf` | [`figures/fig2_first_step_bound.py`](src/kkt_pep/figures/fig2_first_step_bound.py) | `data/first_step` |
-| Fig. 3 | `fig_inflation_traj.pdf` | [`figures/fig3_first_step_trajectory.py`](src/kkt_pep/figures/fig3_first_step_trajectory.py) | `data/first_step` (N=8, L_A=0.9) |
+| Fig. 3 | `fig_inflation_traj.pdf` | [`figures/fig3_first_step_trajectory.py`](src/kkt_pep/figures/fig3_first_step_trajectory.py) | `data/first_step` (N=8, L_A=0.95) |
 | Fig. 4 | `fig_ringing_LB.pdf` | [`figures/fig4_ringing.py`](src/kkt_pep/figures/fig4_ringing.py) | `data/ringing` |
 | Fig. 5 | `fig_IVB_phi_vs_N.pdf` | [`figures/fig5_anisotropic.py`](src/kkt_pep/figures/fig5_anisotropic.py) | `data/anisotropic` |
 | Fig. 6 | `fig_IVB_mechanism.pdf` | [`figures/fig6_anisotropic_geometry.py`](src/kkt_pep/figures/fig6_anisotropic_geometry.py) | `data/anisotropic` (N=8, κ=10) |
