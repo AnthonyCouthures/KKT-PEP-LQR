@@ -48,7 +48,7 @@ pip install -e .
 
 ```bash
 python -m kkt_pep.figures                    # Figs. 2-7 from the stored data in data/ (seconds)
-python -m kkt_pep.figures --recompute        # re-solve every SDP first (under 1 h with MOSEK)
+python -m kkt_pep.figures --recompute        # re-solve every SDP first (about 1 h with MOSEK)
 python -m kkt_pep.figures --recompute --quick  # small horizons only (minutes, fine with Clarabel)
 python -m kkt_pep.figures fig4               # one figure
 ```
@@ -125,11 +125,16 @@ licensed, and otherwise the open-source **Clarabel**, which ships with CVXPY. Se
 the open-source solver. The stored data were computed with MOSEK 11.2 (see `environment.yml`). Clarabel reproduces the
 values to about $10^{-6}$ with the settings in [`solver.py`](src/kkt_pep/solver.py).
 
-Each worst case is checked by rebuilding the plant from the Gram matrices (eigenvalue cutoff $10^{-5}$) and
-running the standard Riccati recursion on it. The column `verified` is that value, a certified lower bound. It
-agrees with the SDP value to about $10^{-5}$ (relative, median over the stored data). The largest gaps, up to
-$6\cdot 10^{-4}$, occur in the ringing sweep at small $L_B$ and long horizons, where the Gram matrix is nearly
-rank-deficient and the cutoff matters.
+MOSEK is run with tolerances $10^{-12}$. When it cannot reach them (often on long horizons) it falls back to
+$10^{-10}$, then $10^{-9}$, then its defaults. The `solver` column records which one was used (e.g. `MOSEK tol=1e-10`).
+
+Each worst case is checked by rebuilding the plant from the Gram matrices and running the standard Riccati
+recursion on it. The column `verified` is that value. The plant is in the class, so it is a certified lower bound:
+the true worst case lies between `verified` and `value`. The Gram spectrum often decays smoothly, without a clear
+rank gap, so the eigenvalue cutoff is adaptive: $10^{-5}$ (as in the paper), then $10^{-7}$ and $10^{-9}$ until
+the two values agree to $10^{-6}$, keeping the best plant otherwise (column `cutoff`). Over the stored data the
+relative gap is $2\cdot 10^{-6}$ (median) and at most $5\cdot 10^{-5}$ (ringing at $N = 2$ and very small $L_B$,
+where the value itself is below $10^{-2}$). The SDP values match Theorems 2 and 3 to $3\cdot 10^{-6}$.
 
 ## Tests
 

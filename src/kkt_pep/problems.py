@@ -34,6 +34,13 @@ from .solver import solve as run_solver
 
 Terms = list[tuple[Vec, float]]   # sum_k coef_k ||v_k||^2
 
+# Reconstruction (see WorstCaseProblem._realize): relative eigenvalue cutoffs tried in
+# turn (1e-5 is the one of Sec. IV), target relative gap between SDP and Riccati values,
+# and largest plant for which the worst x0 is searched (n(n+1)/2 Riccati runs).
+CUTOFFS = (1e-5, 1e-7, 1e-9)
+TARGET_GAP = 1e-6
+MAX_N_WORST_X0 = 60
+
 
 class WorstCaseProblem:
     """Shared machinery. Subclasses set ``name``, build their trajectories in
@@ -116,16 +123,42 @@ class WorstCaseProblem:
             self._minimize_trace(value, used)
         seconds = time.perf_counter() - t0
 
-        F, mats = reconstruct(self.gp, self.operators)
-        x0 = numeric(F["state"], self.gp.state, [self.x0]).ravel()
-        plant = Plant(A=mats["A"], B=mats["B"], Q=mats.get("Q"), S=mats.get("S"))
-        x0 = x0 / np.sqrt(self.measure(self.simulate(plant, x0))[1])      # normalization = 1
+        verified, plant, x0, cutoff = self._realize(value)
         trajectories = self.simulate(plant, x0)
-        num, den = self.measure(trajectories)
-        return WorstCase(problem=self.name, params=self.params, value=value, verified=num / den,
+        return WorstCase(problem=self.name, params=self.params, value=value, verified=verified,
                          plant=plant, x0=x0, trajectories=trajectories,
                          open_loop=open_loop(plant.A, x0, max(len(t.u) for t in trajectories.values())),
-                         closed_forms=self.closed_forms(), solver=used, seconds=seconds)
+                         closed_forms=self.closed_forms(), solver=used, seconds=seconds, cutoff=cutoff)
+
+    def _realize(self, value: float) -> tuple[float, Plant, np.ndarray, float]:
+        """Explicit worst-case plant from the solved Gram matrices, checked with Riccati.
+
+        The Gram spectrum often decays smoothly, without a clear rank gap, so a
+        fixed eigenvalue cutoff can drop directions that still matter. We try the
+        cutoffs of CUTOFFS in turn (each keeps more directions, so the plant grows)
+        and stop at the first whose Riccati value is within TARGET_GAP of the SDP
+        value; otherwise we keep the best one. Every candidate is a plant of the
+        class, so its value is a valid lower bound whichever is kept. For each
+        plant, x0 is the worst initial state of that plant (sign aligned with x0*).
+
+        Returns (verified value, plant, x0 with normalization 1, cutoff used).
+        """
+        best = None
+        for cutoff in CUTOFFS:
+            F, mats = reconstruct(self.gp, self.operators, rel_tol=cutoff)
+            plant = Plant(A=mats["A"], B=mats["B"], Q=mats.get("Q"), S=mats.get("S"))
+            x0_gram = numeric(F["state"], self.gp.state, [self.x0]).ravel()
+            candidates = [x0_gram]
+            if plant.n <= MAX_N_WORST_X0:
+                x0_best = self.worst_initial_state(plant)[1]
+                candidates.append(x0_best if x0_best @ x0_gram >= 0 else -x0_best)
+            for x0 in candidates:
+                num, den = self.measure(self.simulate(plant, x0))
+                if den > 0 and (best is None or num / den > best[0]):
+                    best = (num / den, plant, x0 / np.sqrt(den), cutoff)      # normalization = 1
+            if value - best[0] <= TARGET_GAP * abs(value):
+                break
+        return best
 
     def _minimize_trace(self, value: float, solver: str) -> None:
         for rel in (1e-6, 1e-4):          # the second tolerance is for less accurate solvers

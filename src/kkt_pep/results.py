@@ -47,6 +47,7 @@ class WorstCase:
         open_loop: states A*^t x0 with no input.
         closed_forms: analytical values of the paper for these parameters, when available.
         solver, seconds: SDP solver used and solve time (reconstruction excluded).
+        cutoff: relative eigenvalue cutoff used to factor the Gram matrices (see problems.CUTOFFS).
     """
 
     problem: str
@@ -60,6 +61,7 @@ class WorstCase:
     closed_forms: dict[str, float] = field(default_factory=dict)
     solver: str = ""
     seconds: float = 0.0
+    cutoff: float | None = None
 
     @property
     def relative_gap(self) -> float:
@@ -73,7 +75,7 @@ class WorstCase:
         return dict(problem=self.problem, params=self.params, value=self.value, verified=self.verified,
                     closed_forms=self.closed_forms, n=self.plant.n, m=self.plant.m,
                     norm_A=float(np.linalg.norm(self.plant.A, 2)), norm_B=float(np.linalg.norm(self.plant.B, 2)),
-                    solver=self.solver, seconds=self.seconds, plant=plant, x0=self.x0.tolist(),
+                    solver=self.solver, seconds=self.seconds, cutoff=self.cutoff, plant=plant, x0=self.x0.tolist(),
                     trajectories=trajs, open_loop=self.open_loop.tolist())
 
     @classmethod
@@ -84,4 +86,4 @@ class WorstCase:
         return cls(problem=rec["problem"], params=rec["params"], value=rec["value"], verified=rec["verified"],
                    plant=plant, x0=arr(rec["x0"]), trajectories=trajs, open_loop=arr(rec["open_loop"]),
                    closed_forms=rec.get("closed_forms", {}), solver=rec.get("solver", ""),
-                   seconds=rec.get("seconds", 0.0))
+                   seconds=rec.get("seconds", 0.0), cutoff=rec.get("cutoff"))

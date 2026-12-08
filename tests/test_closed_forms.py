@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from kkt_pep import closed_forms as cf
-from kkt_pep.problems import AnisotropicTuning, FirstStepAmplification, HorizonSensitivity
+from kkt_pep.problems import ActuatorRinging, AnisotropicTuning, FirstStepAmplification, HorizonSensitivity
 
 
 def test_delay_line_factor():
@@ -44,7 +44,7 @@ def test_proposition_2_bounds_are_ordered():
 def test_theorem_2_equals_sdp(N, L_A, L_B, q, r, s):
     wc = FirstStepAmplification(N=N, L_A=L_A, L_B=L_B, q=q, r=r, s=s).solve()
     assert wc.value == pytest.approx(cf.first_step_amplification(N, L_A, L_B, q, r, s), rel=1e-5)
-    assert wc.verified == pytest.approx(wc.value, rel=1e-3)
+    assert wc.verified == pytest.approx(wc.value, rel=1e-5)
 
 
 @pytest.mark.parametrize("N, M, L_A", [(1, 2, 1.0), (2, 4, 0.9), (2, 5, 1.0)])
@@ -64,3 +64,11 @@ def test_proposition_2_brackets_sdp(N, kappa):
 
 def test_isotropic_tuning_never_adds_energy():
     assert AnisotropicTuning(N=3, L_Q=4.0, mu_Q=4.0).solve().value == pytest.approx(0.0, abs=1e-6)
+
+
+def test_reconstruction_without_rank_gap():
+    """Ringing at N = 12: the Gram spectrum decays smoothly, and the fixed cutoff 1e-5
+    used to leave a 1e-4 gap; the adaptive cutoff brings it to the solver's accuracy."""
+    wc = ActuatorRinging(N=12, L_A=0.9, L_B=1.0).solve()
+    assert wc.verified <= wc.value + 1e-8
+    assert wc.verified == pytest.approx(wc.value, rel=1e-5)

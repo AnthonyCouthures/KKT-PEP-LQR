@@ -15,7 +15,7 @@ from .gram import GramProblem, Space, Vec
 from .operators import NormBall, Operator, SymmetricSector
 from .solver import solve
 
-EIG_TOL = 1e-5   # relative cutoff on the eigenvalues (= singular values) of the Gram matrix W, as in Sec. IV
+EIG_TOL = 1e-5   # default relative cutoff on the eigenvalues of W, as in Sec. IV (problems.py tries smaller ones too)
 
 
 def factor(W: np.ndarray, rel_tol: float = EIG_TOL) -> np.ndarray:

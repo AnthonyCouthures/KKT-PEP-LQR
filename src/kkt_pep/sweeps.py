@@ -104,7 +104,8 @@ def write_summary(sweep: Sweep) -> None:
         row.update(value=rec["value"], verified=rec["verified"])
         row.update(rec["closed_forms"])
         row.update(scalar=rec.get("scalar"), n=rec["n"], m=rec["m"], norm_A=rec["norm_A"], norm_B=rec["norm_B"],
-                   solver=rec["solver"], seconds=round(rec["seconds"], 3), version=rec.get("version"))
+                   solver=rec["solver"], cutoff=rec.get("cutoff"), seconds=round(rec["seconds"], 3),
+                   version=rec.get("version"))
         rows.append(row)
     keys = list(dict.fromkeys(k for row in rows for k in row))
     with (sweep_dir(sweep.name) / "summary.csv").open("w", newline="") as f:
