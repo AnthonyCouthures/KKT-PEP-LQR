@@ -7,6 +7,7 @@ The paper source lives outside this repo (`Journal/PEP/PEP_Anthony.tex`), so kee
 - Tests: `pytest` (the encoding test needs no solver; the rest solve small SDPs)
 - Figures from stored data: `python -m kkt_pep.figures [fig2 ...]`
 - Recompute data: `python -m kkt_pep.sweeps [name] [--quick] [--force]`
+- Web page data (docs/data/*.js) after any data change: `python -m kkt_pep.web`
 - Local env with MOSEK: conda env `PEP` (`.../miniconda3/envs/PEP/python.exe`), or `environment.yml`
 - Force the open-source solver: `KKT_PEP_SOLVER=CLARABEL`
 
