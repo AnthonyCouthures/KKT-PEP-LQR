@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the associated paper and this code."
-title: "KKT-PEP: exact worst-case analysis of finite-horizon LQR via performance estimation (companion code)"
+title: "KKT-PEP: Performance Estimation Reveals Worst-Case Limitations of Finite-Horizon LQR (companion code)"
 type: software
 version: 1.0.0
 authors:
@@ -27,7 +27,7 @@ keywords:
   - receding-horizon control
 preferred-citation:
   type: article
-  title: "Exact Worst-Case Analysis of Finite-Horizon LQR via Performance Estimation"
+  title: "Performance Estimation Reveals Worst-Case Limitations of Finite-Horizon LQR"
   authors:
     - family-names: Couthures
       given-names: Anthony

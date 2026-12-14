@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "kkt-pep-lqr"
 version = "1.0.0"
-description = "Exact worst-case analysis of finite-horizon LQR via Performance Estimation (KKT-PEP)"
+description = "Companion code of 'Performance Estimation Reveals Worst-Case Limitations of Finite-Horizon LQR' (KKT-PEP)"
 readme = "README.md"
 license = "MIT"
 authors = [

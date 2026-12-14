@@ -1,7 +1,7 @@
 {
-  "title": "KKT-PEP: exact worst-case analysis of finite-horizon LQR via performance estimation (companion code)",
+  "title": "KKT-PEP: Performance Estimation Reveals Worst-Case Limitations of Finite-Horizon LQR (companion code)",
   "upload_type": "software",
-  "description": "Companion code of the paper 'Exact Worst-Case Analysis of Finite-Horizon LQR via Performance Estimation'. It reproduces every figure of the paper from stored data or by re-solving the SDPs, stores the explicit worst-case plants and trajectories, and provides an interactive notebook. An interactive explorer of the worst cases runs in the browser at https://anthonycouthures.github.io/Simulations/KKT_PEP_Explorer.html.",
+  "description": "Companion code of the paper 'Performance Estimation Reveals Worst-Case Limitations of Finite-Horizon LQR'. It reproduces every figure of the paper from stored data or by re-solving the SDPs, stores the explicit worst-case plants and trajectories, and provides an interactive notebook. An interactive explorer of the worst cases runs in the browser at https://anthonycouthures.github.io/Simulations/KKT_PEP_Explorer.html.",
   "creators": [
     {
       "name": "Couthures, Anthony",

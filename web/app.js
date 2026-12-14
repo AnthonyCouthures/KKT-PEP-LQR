@@ -1,5 +1,5 @@
-/* Interactive companion of "Exact worst-case analysis of finite-horizon LQR via performance
- * estimation". Plain JavaScript, no dependencies, works from a web server or from the disk.
+/* Interactive companion of "Performance Estimation Reveals Worst-Case Limitations of Finite-Horizon
+ * LQR". Plain JavaScript, no dependencies, works from a web server or from the disk.
  *
  * The SDPs are not solved here: the page shows the stored worst cases of the paper's sweeps
  * (web/data/*.js, written by `python -m kkt_pep.web`). The closed forms of the paper and the

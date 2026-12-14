@@ -1,4 +1,4 @@
-# Exact Worst-Case Analysis of Finite-Horizon LQR via Performance Estimation
+# Performance Estimation Reveals Worst-Case Limitations of Finite-Horizon LQR
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AnthonyCouthures/KKT-PEP-LQR/blob/main/KKT_PEP_explore.ipynb)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -6,7 +6,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24981419.svg)](https://doi.org/10.5281/zenodo.24981419)
 [![Explorer](https://img.shields.io/badge/explorer-in_the_browser-1d5fa8)](https://anthonycouthures.github.io/Simulations/KKT_PEP_Explorer.html)
 
-Companion code of the paper **"Exact Worst-Case Analysis of Finite-Horizon LQR via Performance Estimation"**
+Companion code of the paper **"Performance Estimation Reveals Worst-Case Limitations of Finite-Horizon LQR"**
 by Anthony Couthures, Gianluca Bianchin and Julien M. Hendrickx (ICTEAM, UCLouvain).
 
 It does three things:
@@ -167,14 +167,14 @@ results were checked.
 
 ```bibtex
 @article{couthures2026kktpep,
-  title   = {Exact Worst-Case Analysis of Finite-Horizon {LQR} via Performance Estimation},
+  title   = {Performance Estimation Reveals Worst-Case Limitations of Finite-Horizon {LQR}},
   author  = {Couthures, Anthony and Bianchin, Gianluca and Hendrickx, Julien M.},
   year    = {2026},
   note    = {Code: https://doi.org/10.5281/zenodo.24981419}
 }
 
 @software{couthures2026kktpepcode,
-  title     = {{KKT-PEP}: exact worst-case analysis of finite-horizon {LQR} via performance estimation (companion code)},
+  title     = {{KKT-PEP}: Performance Estimation Reveals Worst-Case Limitations of Finite-Horizon {LQR} (companion code)},
   author    = {Couthures, Anthony and Bianchin, Gianluca and Hendrickx, Julien M.},
   year      = {2026},
   publisher = {Zenodo},

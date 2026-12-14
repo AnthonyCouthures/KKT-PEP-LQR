@@ -1,6 +1,6 @@
-"""Exact worst-case analysis of finite-horizon LQR via Performance Estimation (KKT-PEP).
+"""KKT-PEP: companion code of "Performance Estimation Reveals Worst-Case Limitations of Finite-Horizon LQR".
 
-Companion code of the paper by A. Couthures, G. Bianchin and J. M. Hendrickx.
+By A. Couthures, G. Bianchin and J. M. Hendrickx.
 
 Main entry points:
     problems      the four examples of the paper (FirstStepAmplification, ActuatorRinging,
